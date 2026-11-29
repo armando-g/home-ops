@@ -84,6 +84,12 @@ spec:
         - path:
             type: PathPrefix
             value: /
+      filters:
+        - type: RequestHeaderModifier
+          requestHeaderModifier:
+            set:
+              - name: accept-encoding
+                value: identity
       backendRefs:
         - name: s3-external-svc
           port: 80
