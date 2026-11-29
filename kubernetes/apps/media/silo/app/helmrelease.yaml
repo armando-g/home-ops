@@ -70,6 +70,9 @@ spec:
               SILO_SHUTDOWN_DELAY: 10s
               # Prometheus metrics. The listener has no authentication, so it stays on the pod network.
               SILO_METRICS_LISTEN: 0.0.0.0:9091
+            envFrom:
+              - secretRef:
+                  name: silo-secret
             probes:
               liveness:
                 enabled: true
