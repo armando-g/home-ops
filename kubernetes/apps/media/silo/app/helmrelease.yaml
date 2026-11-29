@@ -140,6 +140,16 @@ spec:
             port: *port
           metrics:
             port: 9091
+      direct:
+        controller: *app
+        type: LoadBalancer
+        annotations:
+          lbipam.cilium.io/ips: 192.168.60.67
+        externalTrafficPolicy: Local
+        ports:
+          http:
+            port: *port
+            targetPort: *port
 
     # The upstream rules in prometheusrule.yaml expect the job label "silo", which is the Service name.
     serviceMonitor:
