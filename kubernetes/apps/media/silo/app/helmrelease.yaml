@@ -112,16 +112,17 @@ spec:
               runAsGroup: 100
             resources:
               requests:
-                gpu.intel.com/i915: 1
                 cpu: 100m
                 memory: 1Gi
               limits:
-                gpu.intel.com/i915: 1
                 memory: 8Gi
+              claims:
+                - name: gpu
 
     defaultPodOptions:
-      nodeSelector:
-        intel.feature.node.kubernetes.io/gpu: "true"
+      resourceClaims:
+        - name: gpu
+          resourceClaimTemplateName: silo
       # Silo finishes in-flight requests before it stops: SILO_SHUTDOWN_DELAY plus 90s at least.
       terminationGracePeriodSeconds: 120
 
