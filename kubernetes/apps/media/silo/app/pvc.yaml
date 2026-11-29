@@ -1,0 +1,12 @@
+---
+# Shared by both replicas: artwork for every poster size (about 13 MiB per title) and the plugin cache.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: silo-config
+spec:
+  accessModes: ["ReadWriteMany"]
+  resources:
+    requests:
+      storage: 20Gi
+  storageClassName: ceph-filesystem
