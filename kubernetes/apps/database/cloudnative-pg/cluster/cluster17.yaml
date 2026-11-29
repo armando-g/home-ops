@@ -1,0 +1,92 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/postgresql.cnpg.io/cluster_v1.json
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: postgres17
+spec:
+  instances: 3
+  # A -system- image, because only those ship the barman that spec.backup.barmanObjectStore runs.
+  imageName: ghcr.io/cloudnative-pg/postgresql:17.12-system-trixie@sha256:63a3c8ba02199ccd2fae4b75df5d197366905d41d792354a6eec3bec27eb05ce
+  primaryUpdateStrategy: unsupervised
+  primaryUpdateMethod: switchover
+  storage:
+    size: 10Gi
+    storageClass: openebs-hostpath
+  affinity:
+    # openebs-hostpath pins each PVC to one node, so a preferred spread
+    # never moves an instance off a node that already holds one
+    podAntiAffinityType: required
+    topologyKey: kubernetes.io/hostname
+  superuserSecret:
+    name: cloudnative-pg-secret
+  enableSuperuserAccess: true
+  postgresql:
+    parameters:
+      max_connections: "400"
+      max_locks_per_transaction: "128"
+      shared_buffers: 256MB
+  nodeMaintenanceWindow:
+    inProgress: false
+    reusePVC: true
+  resources:
+    requests:
+      cpu: 500m
+    limits:
+      memory: 6Gi
+  monitoring:
+    enablePodMonitor: true
+
+  # Login roles beyond each app's owner role (components/cnpg). Passwords: ../roles/externalsecret.yaml.
+  # managed:
+  #   roles:
+  #     # Waitlist: one role per process. Its db Job grants each exactly its tables (waitlist repo,
+  #     # src/waitlist/control/db.py).
+  #     - name: waitlist_web
+  #       comment: Waitlist waitlist-web
+  #       ensure: present
+  #       login: true
+  #       connectionLimit: 20
+  #       passwordSecret:
+  #         name: waitlist-web-role
+  #     - name: waitlist_control
+  #       comment: Waitlist waitlist-control
+  #       ensure: present
+  #       login: true
+  #       connectionLimit: 20
+  #       passwordSecret:
+  #         name: waitlist-control-role
+
+  # backup:
+  #   retentionPolicy: 30d
+  #   barmanObjectStore: &barmanObjectStore
+  #     data:
+  #       compression: bzip2
+  #     wal:
+  #       compression: bzip2
+  #       maxParallel: 8
+  #     destinationPath: s3://cloudnative-pg/
+  #     endpointURL: https://${CLOUDFLARE_ACCOUNT_ID}.r2.cloudflarestorage.com
+  #     # Note: serverName version needs to be incremented
+  #     # when recovering from an existing cnpg cluster
+  #     serverName: &currentCluster postgres17-v1
+  #     s3Credentials:
+  #       accessKeyId:
+  #         name: cloudnative-pg-secret
+  #         key: aws-access-key-id
+  #       secretAccessKey:
+  #         name: cloudnative-pg-secret
+  #         key: aws-secret-access-key
+
+  # Recovery steps: docs/src/notes/disaster-recovery.md, Database Recovery
+  # Note: previousCluster needs to be set to the name of the previous
+  # cluster when recovering from an existing cnpg cluster
+  # bootstrap:
+  #   recovery:
+  #     source: &previousCluster postgres17-v1
+  # Note: externalClusters is needed when recovering from an existing cnpg cluster
+  # externalClusters:
+  #   - name: *previousCluster
+  #     barmanObjectStore:
+  #       <<: *barmanObjectStore
+  #       serverName: *previousCluster
