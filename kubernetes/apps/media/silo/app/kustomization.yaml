@@ -5,6 +5,8 @@ configMapGenerator:
   - files:
       - ./resources/silo.sql
     name: silo-initdb
+    options:
+      disableNameSuffixHash: true
 resources:
   - ./helmrelease.yaml
   - ./ocirepository.yaml
