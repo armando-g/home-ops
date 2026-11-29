@@ -18,7 +18,7 @@ spec:
       namespace: rook-ceph
     - name: intel-gpu-resource-driver
       namespace: kube-system
-    - name: dragonfly
+    - name: dragonfly-operator
       namespace: database
     - name: cloudnative-pg
       namespace: database
