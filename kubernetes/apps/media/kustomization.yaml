@@ -10,7 +10,7 @@ resources:
   - ./autobrr/ks.yaml
   - ./bazarr/ks.yaml
   - ./brrpolice/ks.yaml
-  - ./jellyfin/ks.yaml
+  #  - ./jellyfin/ks.yaml
   - ./notifiarr/ks.yaml
   - ./profilarr/ks.yaml
   - ./prowlarr/ks.yaml
