@@ -20,7 +20,7 @@ spec:
           app:
             image:
               repository: ghcr.io/notifiarr/notifiarr
-              tag: v0.10.0@sha256:f83a85c60eebb21a446975a32d6ca4bc2f03226966d9eb8e46befdafb015f81e
+              tag: v0.12.0@sha256:e03611c08e8ae9ff3d30e47db65ee511637a33f2178f3f7dbc587d0fc51c5df2
             envFrom:
               - secretRef:
                   name: notifiarr-secret
